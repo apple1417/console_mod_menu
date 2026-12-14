@@ -8,10 +8,10 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
 
     - name: Check spelling
-      uses: crate-ci/typos@master
+      uses: crate-ci/typos@main
 
   type-check:
     runs-on: ubuntu-latest
@@ -26,25 +26,25 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         path: console_mod_menu
 
     - name: Checkout mods_base
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         repository: bl-sdk/mods_base
         path: mods_base
 
     - name: Checkout pyunrealsdk
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         repository: bl-sdk/pyunrealsdk
         path: pyunrealsdk
         submodules: recursive
 
     - name: Setup Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v6
       with:
         python-version: ">=3.13"
 
@@ -57,37 +57,41 @@ jobs:
     - name: Add stubs to pyproject
       run: >
         sed -i
-        -e 's/# CI ADD PYRIGHT STUB PATH HERE/extraPaths = ["..\/.stubs", "..\/mods_base"]\nreportMissingModuleSource = false/'
+        -e 's/# CI ADD PYRIGHT STUB PATH HERE/extraPaths = ["..\/.stubs", "..\/"]\nreportMissingModuleSource = false/'
         -e 's/# CI ADD PYREFLY STUB PATH HERE/search-path = ["..\/.stubs", "..\/mods_base"]/'
-        pyproject.toml
+        console_mod_menu/pyproject.toml
 
     - name: Run pyright
       uses: jakebailey/pyright-action@v3
+      with:
+        working-directory: console_mod_menu
 
     - name: Run pyrefly
       uses: pyrefly-org/pyrefly@main
+      with:
+        working-directory: console_mod_menu
 
   ruff:
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         path: console_mod_menu
 
     - name: Checkout mods_base
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         repository: bl-sdk/mods_base
         path: mods_base
 
     - name: Run Ruff Linting
-      uses: chartboost/ruff-action@v1
+      uses: astral-sh/ruff-action@v4.0.0
       with:
         args: check console_mod_menu
 
     - name: Run Ruff Formatting
-      uses: chartboost/ruff-action@v1
+      uses: astral-sh/ruff-action@v4.0.0
       with:
         args: format --check console_mod_menu
