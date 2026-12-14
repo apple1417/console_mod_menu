@@ -1,5 +1,5 @@
-from collections.abc import Iterable
 from difflib import get_close_matches
+lazy from collections.abc import Iterable
 
 from mods_base import Game
 

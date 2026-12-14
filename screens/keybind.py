@@ -85,7 +85,7 @@ class InvalidNameScreen(AbstractScreen):
         else:
             try:
                 new_key = self.suggested_keys[int(line) - 3]
-            except (ValueError, IndexError):
+            except ValueError, IndexError:
                 pass
             else:
                 self.parent.update_value(new_key)
