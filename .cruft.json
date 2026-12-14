@@ -1,6 +1,6 @@
 {
   "template": "git@github.com:bl-sdk/common_dotfiles.git",
-  "commit": "cee5c9dbf5b95f57bb636e5138171aa6a4964cf1",
+  "commit": "2cf0c8406f7c3c094df9fdd1069a8375c43916fb",
   "checkout": null,
   "context": {
     "cookiecutter": {
@@ -16,7 +16,7 @@
       "include_cpp": false,
       "include_py": true,
       "_template": "git@github.com:bl-sdk/common_dotfiles.git",
-      "_commit": "cee5c9dbf5b95f57bb636e5138171aa6a4964cf1"
+      "_commit": "2cf0c8406f7c3c094df9fdd1069a8375c43916fb"
     }
   },
   "directory": null

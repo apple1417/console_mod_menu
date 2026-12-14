@@ -5,6 +5,8 @@ from mods_base import capture_next_console_line
 
 from console_mod_menu.draw import draw
 
+lazy from .home import HomeScreen
+
 
 @dataclass
 class AbstractScreen(ABC):
@@ -140,7 +142,3 @@ def handle_standard_command_input(line: str) -> bool:
 
         case _:
             return False
-
-
-# Avoid circular imports
-from .home import HomeScreen  # noqa: E402

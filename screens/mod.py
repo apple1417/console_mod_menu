@@ -1,5 +1,5 @@
-from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
+lazy from collections.abc import Iterable, Sequence
 
 from mods_base import (
     JSON,
@@ -119,7 +119,7 @@ class OptionListScreen(AbstractScreen):
         option: BaseOption
         try:
             option = self.drawn_options[int(line) - 1]
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             return False
 
         match option:

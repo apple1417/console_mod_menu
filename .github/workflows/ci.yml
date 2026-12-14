@@ -8,67 +8,90 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
 
     - name: Check spelling
-      uses: crate-ci/typos@master
+      uses: crate-ci/typos@main
 
-  pyright:
+  type-check:
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        flavour:
+          - WILLOW
+          - OAK
+          - OAK2
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         path: console_mod_menu
 
-    - name: Checkout stubs
-      uses: actions/checkout@v4
-      with:
-        repository: bl-sdk/pyunrealsdk
-        path: pyunrealsdk
-        sparse-checkout: |
-          stubs
-
     - name: Checkout mods_base
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         repository: bl-sdk/mods_base
         path: mods_base
 
+    - name: Checkout pyunrealsdk
+      uses: actions/checkout@v6
+      with:
+        repository: bl-sdk/pyunrealsdk
+        path: pyunrealsdk
+        submodules: recursive
+
+    - name: Setup Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: ">=3.13"
+
+    - name: Generate stubs
+      working-directory: pyunrealsdk
+      run: |
+        pip install -r stubgen/requirements.txt
+        python -m stubgen ${{ matrix.flavour }} ../.stubs
+
     - name: Add stubs to pyproject
       run: >
-        sed
-        's/# CI ADD STUB PATH HERE/stubPath = "pyunrealsdk\/stubs"\nreportMissingModuleSource = false/'
+        sed -i
+        -e 's/# CI ADD PYRIGHT STUB PATH HERE/extraPaths = ["..\/.stubs", "..\/"]\nreportMissingModuleSource = false/'
+        -e 's/# CI ADD PYREFLY STUB PATH HERE/search-path = ["..\/.stubs", "..\/mods_base"]/'
         console_mod_menu/pyproject.toml
-        > pyproject.toml
 
     - name: Run pyright
-      uses: jakebailey/pyright-action@v2
+      uses: jakebailey/pyright-action@v3
       with:
-        extra-args: console_mod_menu
+        working-directory: console_mod_menu
+
+    - name: Run pyrefly
+      uses: pyrefly-org/pyrefly@main
+      with:
+        working-directory: console_mod_menu
 
   ruff:
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         path: console_mod_menu
 
     - name: Checkout mods_base
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         repository: bl-sdk/mods_base
         path: mods_base
 
     - name: Run Ruff Linting
-      uses: chartboost/ruff-action@v1
+      uses: astral-sh/ruff-action@v4.0.0
       with:
         args: check console_mod_menu
 
     - name: Run Ruff Formatting
-      uses: chartboost/ruff-action@v1
+      uses: astral-sh/ruff-action@v4.0.0
       with:
         args: format --check console_mod_menu

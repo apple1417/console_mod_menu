@@ -1,4 +1,4 @@
-import argparse
+lazy import argparse
 
 from mods_base import command
 from mods_base.mod_list import base_mod

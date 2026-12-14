@@ -1,6 +1,6 @@
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+lazy from collections.abc import Callable
 
 from console_mod_menu.draw import draw
 

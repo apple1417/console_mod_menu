@@ -108,7 +108,7 @@ class ChoiceOptionScreen(OptionScreen[DropdownOption | SpinnerOption, str]):
         value: str
         try:
             value = self.option.choices[int(line)]
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             return False
 
         self.update_value(value)

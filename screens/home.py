@@ -17,6 +17,7 @@ from .mod import ModScreen
 
 @dataclass
 class HomeScreen(AbstractScreen):
+    # pyrefly: ignore[bad-override-mutable-attribute]
     name: Literal["Mods"] = "Mods"  # pyright: ignore[reportIncompatibleVariableOverride]
 
     drawn_mod_list: list[Mod] = field(default_factory=list[Mod], init=False)
@@ -46,7 +47,7 @@ class HomeScreen(AbstractScreen):
         mod: Mod
         try:
             mod = self.drawn_mod_list[int(line) - 1]
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             return False
 
         push_screen(ModScreen(mod))
