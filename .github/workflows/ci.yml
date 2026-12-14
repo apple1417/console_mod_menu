@@ -13,8 +13,16 @@ jobs:
     - name: Check spelling
       uses: crate-ci/typos@master
 
-  pyright:
+  type-check:
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        flavour:
+          - WILLOW
+          - OAK
+          - OAK2
 
     steps:
     - name: Checkout repository
@@ -22,31 +30,42 @@ jobs:
       with:
         path: console_mod_menu
 
-    - name: Checkout stubs
-      uses: actions/checkout@v4
-      with:
-        repository: bl-sdk/pyunrealsdk
-        path: pyunrealsdk
-        sparse-checkout: |
-          stubs
-
     - name: Checkout mods_base
       uses: actions/checkout@v4
       with:
         repository: bl-sdk/mods_base
         path: mods_base
 
+    - name: Checkout pyunrealsdk
+      uses: actions/checkout@v4
+      with:
+        repository: bl-sdk/pyunrealsdk
+        path: pyunrealsdk
+        submodules: recursive
+
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ">=3.13"
+
+    - name: Generate stubs
+      working-directory: pyunrealsdk
+      run: |
+        pip install -r stubgen/requirements.txt
+        python -m stubgen ${{ matrix.flavour }} ../.stubs
+
     - name: Add stubs to pyproject
       run: >
-        sed
-        's/# CI ADD STUB PATH HERE/stubPath = "pyunrealsdk\/stubs"\nreportMissingModuleSource = false/'
-        console_mod_menu/pyproject.toml
-        > pyproject.toml
+        sed -i
+        -e 's/# CI ADD PYRIGHT STUB PATH HERE/extraPaths = ["..\/.stubs", "..\/mods_base"]\nreportMissingModuleSource = false/'
+        -e 's/# CI ADD PYREFLY STUB PATH HERE/search-path = ["..\/.stubs", "..\/mods_base"]/'
+        pyproject.toml
 
     - name: Run pyright
-      uses: jakebailey/pyright-action@v2
-      with:
-        extra-args: console_mod_menu
+      uses: jakebailey/pyright-action@v3
+
+    - name: Run pyrefly
+      uses: pyrefly-org/pyrefly@main
 
   ruff:
     runs-on: ubuntu-latest
