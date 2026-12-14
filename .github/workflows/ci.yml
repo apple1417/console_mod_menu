@@ -28,13 +28,13 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v6
       with:
-        path: console_mod_menu
+        path: src/console_mod_menu
 
     - name: Checkout mods_base
       uses: actions/checkout@v6
       with:
         repository: bl-sdk/mods_base
-        path: mods_base
+        path: src/mods_base
 
     - name: Checkout pyunrealsdk
       uses: actions/checkout@v6
@@ -52,24 +52,20 @@ jobs:
       working-directory: pyunrealsdk
       run: |
         pip install -r stubgen/requirements.txt
-        python -m stubgen ${{ matrix.flavour }} ../.stubs
-
-    - name: Add stubs to pyproject
-      run: >
-        sed -i
-        -e 's/# CI ADD PYRIGHT STUB PATH HERE/extraPaths = ["..\/.stubs", "..\/"]\nreportMissingModuleSource = false/'
-        -e 's/# CI ADD PYREFLY STUB PATH HERE/search-path = ["..\/.stubs", "..\/mods_base"]/'
-        console_mod_menu/pyproject.toml
+        python -m stubgen ${{ matrix.flavour }} ../stubs
+        sed -i \
+          -e 's/# CI ADD PYRIGHT STUB PATH HERE/extraPaths = ["..\/..\/stubs", "..\/"]\nreportMissingModuleSource = false/' \
+          ../src/console_mod_menu/pyproject.toml
 
     - name: Run pyright
       uses: jakebailey/pyright-action@v3
       with:
-        working-directory: console_mod_menu
+        working-directory: src/console_mod_menu
 
     - name: Run pyrefly
       uses: pyrefly-org/pyrefly@main
       with:
-        working-directory: console_mod_menu
+        working-directory: src/console_mod_menu
 
   ruff:
     runs-on: ubuntu-latest
