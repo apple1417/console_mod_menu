@@ -59,6 +59,28 @@ class OptionListScreen(AbstractScreen):
             for option in options
         )
 
+    @staticmethod
+    def contains_visible_value_options(options: Sequence[BaseOption]) -> bool:
+        """
+        Recursively checks if a list contains any visible ValueOptions.
+
+        Recurses into both grouped and nested options. Does not include hidden options.
+
+        Args:
+            options: The list of options to check.
+        """
+        return any(
+            not option.is_hidden
+            and (
+                (
+                    isinstance(option, (GroupedOption, NestedOption))
+                    and OptionListScreen.contains_visible_value_options(option.children)
+                )
+                or isinstance(option, ValueOption)
+            )
+            for option in options
+        )
+
     def draw_options_list(
         self,
         options: Iterable[BaseOption],
@@ -144,6 +166,8 @@ class OptionListScreen(AbstractScreen):
 class ModScreen(OptionListScreen):
     name: str = field(init=False)
 
+    _resetting_possible: bool = False
+
     def __post_init__(self) -> None:
         self.name = self.mod.name
 
@@ -192,7 +216,28 @@ class ModScreen(OptionListScreen):
         self.drawn_options = []
         self.draw_options_list(self.mod.iter_display_options(), [])
 
+        self._resetting_possible = self.contains_visible_value_options(self.drawn_options)
+        if self._resetting_possible:
+            draw("[R] Reset Options & Keybinds")
+
         draw_standard_commands()
+
+    def reset_mod_options_keybinds(self) -> None:
+        """Resets this mod's options and keybinds."""
+
+        def do_reset(options: Sequence[BaseOption]) -> None:
+            for opt in options:
+                if opt.is_hidden:
+                    continue
+                match opt:
+                    case ValueOption():
+                        opt.reset()
+                    case GroupedOption() | NestedOption():
+                        do_reset(opt.children)
+                    case _:
+                        pass
+
+        do_reset(self.drawn_options)
 
     def handle_input(self, line: str) -> bool:  # noqa: D102
         if handle_standard_command_input(line):
@@ -205,6 +250,10 @@ class ModScreen(OptionListScreen):
             if not self.mod.is_enabled and line.lower() == "e":
                 self.mod.enable()
                 return True
+
+        if self._resetting_possible and line.lower() == "r":
+            self.reset_mod_options_keybinds()
+            return True
 
         return self.handle_option_input(line)
 
